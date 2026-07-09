@@ -121,7 +121,7 @@ Follow these steps to run the application locally:
 
 ### 1. Clone the repository and navigate to the directory
 ```bash
-git clone https://github.com/YOUR_USERNAME/mini-social-media-platform.git
+git clone https://github.com/Nishant1121/mini-social-media-platform.git
 cd mini-social-media-platform
 ```
 
