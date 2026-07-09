@@ -1,0 +1,63 @@
+<article class="post-card glass" data-post-id="{{ post.id }}">
+    <!-- Post Header -->
+    <div class="post-card-header">
+        <a href="{% url 'profile' username=post.author.username %}" class="post-author-link">
+            <img src="{{ post.author.profile.get_avatar_url }}" alt="{{ post.author.username }}" class="avatar-small">
+            <div class="post-author-info">
+                <span class="fullname">{{ post.author.get_full_name|default:post.author.username }}</span>
+                <span class="username">@{{ post.author.username }}</span>
+            </div>
+        </a>
+        <div class="post-meta-right">
+            <span class="post-time" title="{{ post.created_at }}">{{ post.created_at|timesince }} ago</span>
+            
+            <!-- Context Actions Menu (Only for Owner) -->
+            {% if post.author == request.user %}
+            <div class="post-menu-dropdown">
+                <button class="post-menu-btn" onclick="togglePostDropdown(this)">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                </button>
+                <div class="post-menu-content glass">
+                    <a href="{% url 'edit_post' id=post.id %}" class="dropdown-item">
+                        <i class="fa-regular fa-pen-to-square"></i> Edit Post
+                    </a>
+                    <a href="{% url 'delete_post' id=post.id %}" class="dropdown-item danger">
+                        <i class="fa-regular fa-trash-can"></i> Delete Post
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Post Caption -->
+    <div class="post-card-caption">
+        <p>{{ post.caption|linebreaksbr }}</p>
+    </div>
+
+    <!-- Post Image (Optional) -->
+    {% if post.image %}
+    <div class="post-card-image">
+        <a href="{% url 'post_detail' id=post.id %}">
+            <img src="{{ post.image.url }}" alt="Post image by @{{ post.author.username }}" loading="lazy">
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Post Footer: Interactions -->
+    <div class="post-card-footer">
+        <div class="interaction-buttons">
+            <!-- AJAX Like Button -->
+            <button class="interaction-btn like-btn {% if post.id in user_likes or user_liked %}liked{% endif %}" onclick="toggleLike({{ post.id }}, this)">
+                <i class="{% if post.id in user_likes or user_liked %}fa-solid fa-heart{% else %}fa-regular fa-heart{% endif %}"></i>
+                <span class="like-count">{{ post.total_likes }}</span>
+            </button>
+
+            <!-- Comments Link -->
+            <a href="{% url 'post_detail' id=post.id %}" class="interaction-btn comment-btn">
+                <i class="fa-regular fa-comment"></i>
+                <span class="comment-count">{{ post.total_comments }}</span>
+            </a>
+        </div>
+    </div>
+</article>

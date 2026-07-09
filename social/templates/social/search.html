@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Users - Mini Social{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div class="card glass search-header-card">
+        <h2><i class="fa-solid fa-magnifying-glass"></i> Search Users</h2>
+        <p>Find friends and other users on the platform.</p>
+        
+        <form method="GET" action="{% url 'search' %}" class="search-form">
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+                <input type="text" name="q" value="{{ query }}" placeholder="Search by username..." required autocomplete="off" class="form-input search-input">
+                <button type="submit" class="btn btn-primary search-submit-btn">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Search Results Section -->
+    <div class="search-results-section">
+        {% if query %}
+            <h3>Search results for "{{ query }}"</h3>
+            <div class="results-list">
+                {% for result_user in results %}
+                <div class="user-search-card glass">
+                    <a href="{% url 'profile' username=result_user.username %}" class="search-user-link">
+                        <img src="{{ result_user.profile.get_avatar_url }}" alt="{{ result_user.username }}" class="avatar-medium">
+                        <div class="search-user-info">
+                            <span class="fullname">{{ result_user.get_full_name|default:result_user.username }}</span>
+                            <span class="username">@{{ result_user.username }}</span>
+                            {% if result_user.profile.bio %}
+                            <p class="search-user-bio">{{ result_user.profile.bio|truncatechars:60 }}</p>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <a href="{% url 'profile' username=result_user.username %}" class="btn btn-outline btn-sm">View Profile</a>
+                </div>
+                {% empty %}
+                <div class="empty-state glass">
+                    <div class="empty-icon-wrapper warning">
+                        <i class="fa-solid fa-user-slash"></i>
+                    </div>
+                    <h3>No Users Found</h3>
+                    <p>We couldn't find any users matching "@{{ query }}". Try searching for something else.</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Initial landing search state -->
+            <div class="search-landing-prompt glass">
+                <i class="fa-solid fa-users-viewfinder landing-icon"></i>
+                <h3>Discover the Community</h3>
+                <p>Type in a username above to start finding people and following their updates.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Post by @{{ post.author.username }} - Mini Social{% endblock %}
+
+{% block content %}
+<div class="post-detail-container">
+    <div class="back-nav">
+        <a href="{% url 'feed' %}" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Feed
+        </a>
+    </div>
+
+    <!-- Core Post Card -->
+    {% include 'posts/post_card.html' with user_liked=user_liked %}
+
+    <!-- Comments Section Card -->
+    <div class="comments-card card glass">
+        <div class="card-header">
+            <h3>Comments (<span id="detailsCommentCount">{{ comments|length }}</span>)</h3>
+        </div>
+
+        <!-- Add Comment Form (Asynchronous AJAX Submission) -->
+        <div class="comment-form-container">
+            <form id="commentSubmitForm" onsubmit="submitComment(event, {{ post.id }})" class="comment-input-form">
+                {% csrf_token %}
+                <img src="{{ request.user.profile.get_avatar_url }}" alt="Your avatar" class="avatar-small">
+                <div class="comment-input-wrapper">
+                    <input type="text" name="content" id="commentInput" placeholder="Add a comment..." required maxlength="500">
+                    <button type="submit" class="comment-post-btn" id="commentSubmitBtn" disabled>Post</button>
+                </div>
+            </form>
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- Comments List -->
+        <div class="comments-list" id="commentsList">
+            {% for comment in comments %}
+            <div class="comment-item" id="comment-{{ comment.id }}">
+                <a href="{% url 'profile' username=comment.author.username %}">
+                    <img src="{{ comment.author.profile.get_avatar_url }}" alt="{{ comment.author.username }}" class="avatar-small">
+                </a>
+                <div class="comment-body">
+                    <div class="comment-bubble glass">
+                        <div class="comment-header">
+                            <a href="{% url 'profile' username=comment.author.username %}" class="comment-username">
+                                {{ comment.author.username }}
+                            </a>
+                            <span class="comment-time" title="{{ comment.created_at }}">{{ comment.created_at|timesince }} ago</span>
+                        </div>
+                        <p class="comment-text">{{ comment.content }}</p>
+                    </div>
+                    
+                    <!-- Delete Button: Allowed for Comment Author OR Post Author -->
+                    {% if comment.author == request.user or post.author == request.user %}
+                    <button class="comment-delete-btn" onclick="deleteComment({{ comment.id }})" title="Delete Comment">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-comments" id="emptyCommentsState">
+                <i class="fa-regular fa-comment-dots empty-comment-icon"></i>
+                <p>No comments yet. Start the conversation!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

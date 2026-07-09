@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Mini Social{% endblock %}
+
+{% block content %}
+<div class="notifications-container">
+    <div class="card glass notifications-header-card">
+        <h2><i class="fa-solid fa-bell"></i> Notifications</h2>
+        <p>Stay updated on who liked your posts, commented, or followed you.</p>
+    </div>
+
+    <div class="notifications-list">
+        {% for notification in notifications %}
+        <div class="notification-item glass {% if not notification.is_read %}unread{% endif %}">
+            <a href="{% url 'profile' username=notification.sender.username %}">
+                <img src="{{ notification.sender.profile.get_avatar_url }}" alt="{{ notification.sender.username }}" class="avatar-small">
+            </a>
+            
+            <div class="notification-content">
+                <p class="notification-text">
+                    <a href="{% url 'profile' username=notification.sender.username %}" class="sender-name">
+                        {{ notification.sender.username }}
+                    </a>
+                    
+                    {% if notification.notification_type == 'like' %}
+                        liked your <a href="{% url 'post_detail' id=notification.post.id %}" class="notif-target-link">post</a>.
+                    {% elif notification.notification_type == 'comment' %}
+                        commented on your <a href="{% url 'post_detail' id=notification.post.id %}" class="notif-target-link">post</a>.
+                    {% elif notification.notification_type == 'follow' %}
+                        started following you.
+                    {% endif %}
+                </p>
+                <span class="notification-time" title="{{ notification.created_at }}">
+                    {{ notification.created_at|timesince }} ago
+                </span>
+            </div>
+
+            <!-- Icon indicator based on notification type -->
+            <div class="notification-type-badge type-{{ notification.notification_type }}">
+                {% if notification.notification_type == 'like' %}
+                    <i class="fa-solid fa-heart"></i>
+                {% elif notification.notification_type == 'comment' %}
+                    <i class="fa-solid fa-comment"></i>
+                {% elif notification.notification_type == 'follow' %}
+                    <i class="fa-solid fa-user-plus"></i>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state glass">
+            <div class="empty-icon-wrapper info">
+                <i class="fa-regular fa-bell-slash"></i>
+            </div>
+            <h3>No Notifications</h3>
+            <p>You are all caught up! When other users interact with you, notifications will show up here.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

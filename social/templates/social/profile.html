@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}'s Profile - Mini Social{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header Section -->
+    <div class="profile-header-card card glass">
+        <div class="profile-main-info">
+            <div class="profile-avatar-wrapper">
+                <img src="{{ profile_user.profile.get_avatar_url }}" alt="{{ profile_user.username }}" class="avatar-large">
+            </div>
+            
+            <div class="profile-text-info">
+                <div class="profile-username-row">
+                    <h2 class="profile-username">@{{ profile_user.username }}</h2>
+                    
+                    <!-- Action Buttons -->
+                    <div class="profile-actions">
+                        {% if profile_user == request.user %}
+                        <a href="{% url 'edit_profile' %}" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-user-pen"></i> Edit Profile
+                        </a>
+                        {% else %}
+                        <!-- AJAX Follow Toggle Button -->
+                        <button 
+                            id="followBtn" 
+                            class="btn btn-sm {% if is_following %}btn-outline{% else %}btn-primary{% endif %}"
+                            onclick="toggleFollow('{{ profile_user.username }}', this)">
+                            {% if is_following %}
+                                <i class="fa-solid fa-user-minus"></i> <span>Unfollow</span>
+                            {% else %}
+                                <i class="fa-solid fa-user-plus"></i> <span>Follow</span>
+                            {% endif %}
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h3 class="profile-fullname">{{ profile_user.get_full_name|default:profile_user.username }}</h3>
+                
+                <!-- Profile Stats Row -->
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-value" id="profilePostCount">{{ posts_count }}</span>
+                        <span class="stat-label">posts</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="profileFollowersCount">{{ followers_count }}</span>
+                        <span class="stat-label">followers</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="profileFollowingCount">{{ following_count }}</span>
+                        <span class="stat-label">following</span>
+                    </div>
+                </div>
+
+                <!-- Profile Bio -->
+                {% if profile_user.profile.bio %}
+                <div class="profile-bio">
+                    <p>{{ profile_user.profile.bio|linebreaksbr }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="profile-date-joined">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <span>Joined {{ profile_user.date_joined|date:"F Y" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Posts Grid -->
+    <div class="profile-posts-section">
+        <div class="section-title-bar">
+            <h3><i class="fa-solid fa-grid-2"></i> Posts</h3>
+        </div>
+        
+        <div class="posts-grid">
+            {% for post in posts %}
+            <a href="{% url 'post_detail' id=post.id %}" class="grid-post-card glass">
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="Post image" class="grid-img" loading="lazy">
+                    <div class="grid-overlay">
+                        <div class="overlay-stats">
+                            <span><i class="fa-solid fa-heart"></i> {{ post.total_likes }}</span>
+                            <span><i class="fa-solid fa-comment"></i> {{ post.total_comments }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Gradient Fallback Card for text-only posts -->
+                    <div class="grid-text-fallback">
+                        <p class="fallback-caption">{{ post.caption|truncatechars:80 }}</p>
+                        <div class="grid-overlay">
+                            <div class="overlay-stats">
+                                <span><i class="fa-solid fa-heart"></i> {{ post.total_likes }}</span>
+                                <span><i class="fa-solid fa-comment"></i> {{ post.total_comments }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </a>
+            {% empty %}
+            <div class="profile-empty-posts glass">
+                <i class="fa-regular fa-folder-open empty-grid-icon"></i>
+                <h4>No Posts Yet</h4>
+                <p>When @{{ profile_user.username }} shares posts, they will show up here.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

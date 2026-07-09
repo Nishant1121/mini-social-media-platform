@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - Mini Social{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="card glass">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-user-gear"></i> Edit Profile</h2>
+            <p>Update your personal information, profile photo, and bio.</p>
+        </div>
+        
+        <form method="POST" action="{% url 'edit_profile' %}" enctype="multipart/form-data" class="profile-edit-form">
+            {% csrf_token %}
+
+            <div class="avatar-upload-section">
+                <div class="avatar-preview-container">
+                    <img id="avatarPreview" src="{{ user.profile.get_avatar_url }}" alt="Profile Avatar" class="avatar-large">
+                    <label for="id_profile_picture" class="avatar-edit-badge" title="Change profile photo">
+                        <i class="fa-solid fa-camera"></i>
+                    </label>
+                </div>
+                <div style="display:none;">
+                    {{ form.profile_picture }}
+                </div>
+                <div class="avatar-upload-info">
+                    <h3>Profile Picture</h3>
+                    <p>Click the camera icon to upload a square JPEG or PNG image.</p>
+                    {% if form.profile_picture.errors %}
+                    <span class="error-text">{{ form.profile_picture.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <hr class="form-divider">
+
+            <div class="form-row">
+                <div class="form-group half-width">
+                    <label for="id_first_name">First Name</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-regular fa-id-badge input-icon"></i>
+                        {{ form.first_name }}
+                    </div>
+                    {% if form.first_name.errors %}
+                    <span class="error-text">{{ form.first_name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group half-width">
+                    <label for="id_last_name">Last Name</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-regular fa-id-badge input-icon"></i>
+                        {{ form.last_name }}
+                    </div>
+                    {% if form.last_name.errors %}
+                    <span class="error-text">{{ form.last_name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_bio">Bio</label>
+                {{ form.bio }}
+                <small class="form-help">Max 500 characters. Tell other users about yourself.</small>
+                {% if form.bio.errors %}
+                <span class="error-text">{{ form.bio.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'profile' username=user.username %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Save Changes</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

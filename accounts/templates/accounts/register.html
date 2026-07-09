@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Mini Social{% endblock %}
+
+{% block content %}
+<div class="auth-card-container">
+    <div class="auth-card glass">
+        <div class="auth-card-header">
+            <h2>Create Account</h2>
+            <p>Join the community to start sharing your photos and stories.</p>
+        </div>
+        <form method="POST" action="{% url 'register' %}" class="auth-form" id="registerForm">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                <p class="error-msg"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="id_username">Username</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-regular fa-user input-icon"></i>
+                    {{ form.username }}
+                </div>
+                {% if form.username.errors %}
+                <span class="error-text">{{ form.username.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email Address</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-regular fa-envelope input-icon"></i>
+                    {{ form.email }}
+                </div>
+                {% if form.email.errors %}
+                <span class="error-text">{{ form.email.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_password">Password</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    {{ form.password }}
+                </div>
+                {% if form.password.errors %}
+                <span class="error-text">{{ form.password.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-lock-open input-icon"></i>
+                    <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm your password" class="form-input" required>
+                </div>
+                {% if form.confirm_password.errors %}
+                <span class="error-text">{{ form.confirm_password.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                <span>Create Account</span>
+                <i class="fa-solid fa-user-plus"></i>
+            </button>
+        </form>
+
+        <div class="auth-card-footer">
+            <p>Already have an account? <a href="{% url 'login' %}">Log In</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

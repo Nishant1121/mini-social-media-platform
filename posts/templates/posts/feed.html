@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Feed - Mini Social{% endblock %}
+
+{% block content %}
+<div class="feed-container">
+    <div class="feed-header">
+        <h2>Home Feed</h2>
+        {% if is_fallback %}
+        <div class="feed-info-banner glass">
+            <div class="banner-content">
+                <i class="fa-solid fa-compass glow-icon"></i>
+                <div>
+                    <h4>Discover People</h4>
+                    <p>You are not following anyone yet, or your feed is empty. Here are some trending posts from the community!</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="posts-list">
+        {% for post in posts %}
+            {% include 'posts/post_card.html' %}
+        {% empty %}
+            <div class="empty-state glass">
+                <div class="empty-icon-wrapper">
+                    <i class="fa-regular fa-images"></i>
+                </div>
+                <h3>No Posts Available</h3>
+                <p>Start posting your own photos or search for users to follow!</p>
+                <div class="empty-actions">
+                    <a href="{% url 'create_post' %}" class="btn btn-primary">
+                        <i class="fa-solid fa-circle-plus"></i> Create Post
+                    </a>
+                    <a href="{% url 'search' %}" class="btn btn-outline">
+                        <i class="fa-solid fa-magnifying-glass"></i> Find Users
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

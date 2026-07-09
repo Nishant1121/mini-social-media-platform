@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Post - Mini Social{% endblock %}
+
+{% block content %}
+<div class="edit-post-container">
+    <div class="card glass">
+        <div class="card-header">
+            <h2><i class="fa-regular fa-pen-to-square"></i> Edit Post</h2>
+            <p>Update the caption for your post.</p>
+        </div>
+
+        <form method="POST" action="{% url 'edit_post' id=post.id %}" class="post-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="form-errors">
+                {% for error in form.non_field_errors %}
+                <p class="error-msg"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- If the post has an image, show it read-only -->
+            {% if post.image %}
+            <div class="form-group edit-post-image-preview">
+                <label>Post Image</label>
+                <img src="{{ post.image.url }}" alt="Post image" class="post-img-thumb">
+            </div>
+            {% endif %}
+
+            <!-- Caption input -->
+            <div class="form-group">
+                <label for="id_caption">Caption *</label>
+                {{ form.caption }}
+                <div class="char-count-wrapper">
+                    <span id="charCount">{{ post.caption|length }}</span>/1000 characters
+                </div>
+                {% if form.caption.errors %}
+                <span class="error-text">{{ form.caption.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'post_detail' id=post.id %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Save Changes</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
