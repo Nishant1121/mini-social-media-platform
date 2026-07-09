@@ -121,7 +121,8 @@ Follow these steps to run the application locally:
 
 ### 1. Clone the repository and navigate to the directory
 ```bash
-cd C:\Users\ushad\.gemini\antigravity\scratch\mini_social_platform
+git clone https://github.com/YOUR_USERNAME/mini-social-media-platform.git
+cd mini-social-media-platform
 ```
 
 ### 2. Set up a Virtual Environment
